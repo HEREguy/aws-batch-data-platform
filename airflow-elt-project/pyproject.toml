@@ -1,5 +1,5 @@
 [project]
-name = "airflow_elt_project"
+name = "airflow-elt-project"
 version = "0.1.0"
 description = "AWS ELT Portfolio Project - Batch ELT pipeline with Airflow, S3, Glue, Athena, and dbt"
 readme = "README.md"
