@@ -38,6 +38,8 @@ logs/
 # Terraform
 *.tfstate
 *.tfstate.*
+terraform.tfvars
+terraform.tfvars.backup
 .terraform/
 
 # Docker
