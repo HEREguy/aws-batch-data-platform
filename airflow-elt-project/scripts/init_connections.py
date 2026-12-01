@@ -8,6 +8,7 @@ Run it after Airflow starts: `make init-connections`
 
 import os
 import sys
+from typing import Any, cast
 
 import yaml
 from airflow.models.connection import Connection
@@ -15,11 +16,11 @@ from airflow.settings import Session as AirflowSession
 from sqlalchemy.orm import Session as DBSession  # type: ignore[import-untyped]
 
 
-def load_connections_config(config_path: str) -> dict:
+def load_connections_config(config_path: str) -> list[dict[str, Any]]:
     """Load connections configuration from YAML file."""
     with open(config_path) as f:
-        config = yaml.safe_load(f)
-    return config.get("connections", [])
+        config = yaml.safe_load(f) or {}
+    return cast(list[dict[str, Any]], config.get("connections", []))
 
 
 def create_or_update_connection(session: DBSession, conn_config: dict) -> Connection:
