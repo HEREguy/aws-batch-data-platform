@@ -24,10 +24,10 @@ provider "aws" {
 module "data_lake" {
   source = "../../modules/data_lake"
 
-  environment         = "staging"
-  region              = var.region
-  bucket_name         = var.bucket_name
-  glue_database_name  = var.glue_database_name
+  environment           = "staging"
+  region                = var.region
+  bucket_name           = var.bucket_name
+  glue_database_name    = var.glue_database_name
   athena_workgroup_name = var.athena_workgroup_name
-  tags                = var.tags
+  tags                  = var.tags
 }
