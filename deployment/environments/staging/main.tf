@@ -5,7 +5,7 @@ terraform {
     bucket         = "rj-batch-platform-terraform-state"
     key            = "staging/terraform.tfstate"
     region         = "us-east-1"
-    dynamodb_table = "ron-j-terraform-state-lock"
+    use_lockfile   = true
     encrypt        = true
   }
 

@@ -28,8 +28,8 @@ else
   echo "Skipping Airflow tests on $OS (run them on Linux, WSL2, or in Docker)."
 fi
 
-terraform -chdir=deployment fmt -check -recursive
-terraform -chdir=deployment/bootstrap init -backend=false -input=false -no-color > /dev/null
-terraform -chdir=deployment/bootstrap validate
+cd deployment && terraform fmt -check -recursive
+cd deployment/bootstrap && terraform init -backend=false -input=false -no-color > /dev/null
+cd deployment/bootstrap && terraform validate
 
 echo "Pre-push checks passed successfully."
