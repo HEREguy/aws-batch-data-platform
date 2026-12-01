@@ -9,14 +9,21 @@ variable "region" {
   default     = "us-east-1"
 }
 
-variable "raw_bucket_name" {
-  description = "S3 bucket name for raw data (extracted API data)"
+variable "bucket_name" {
+  description = "S3 bucket name for this environment (raw and curated stored as prefixes)"
   type        = string
 }
 
-variable "curated_bucket_name" {
-  description = "S3 bucket name for curated data (Parquet, partitioned)"
+variable "raw_prefix" {
+  description = "Prefix for raw extracted data within the bucket"
   type        = string
+  default     = "raw/"
+}
+
+variable "curated_prefix" {
+  description = "Prefix for curated Parquet data within the bucket"
+  type        = string
+  default     = "curated/"
 }
 
 variable "glue_database_name" {

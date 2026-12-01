@@ -1,11 +1,16 @@
-output "raw_bucket_name" {
-  description = "The S3 bucket name for raw data"
-  value       = aws_s3_bucket.raw.id
+output "bucket_name" {
+  description = "The S3 bucket name for this environment"
+  value       = aws_s3_bucket.data_lake.id
 }
 
-output "curated_bucket_name" {
-  description = "The S3 bucket name for curated data"
-  value       = aws_s3_bucket.curated.id
+output "raw_prefix" {
+  description = "Prefix for raw data within the bucket"
+  value       = var.raw_prefix
+}
+
+output "curated_prefix" {
+  description = "Prefix for curated data within the bucket"
+  value       = var.curated_prefix
 }
 
 output "glue_database_name" {
