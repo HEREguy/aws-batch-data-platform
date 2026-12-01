@@ -11,6 +11,6 @@ athena_workgroup_name = "ron-j-batch-staging"
 
 tags = {
   project = "aws-batch-data-platform"
-  environment = "staging"
+  Environment = "staging"
   owner = "your-name"
 }
