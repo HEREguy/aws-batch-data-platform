@@ -1,8 +1,10 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -euo pipefail
 
-# After cloning this repo, run once:
-# git config core.hooksPath ./git-hooks
+# Works on macOS, Linux, and Windows (Git for Windows / Git Bash).
+# After cloning this repo, run once (from the repo root):
+#   git config core.hooksPath git-hooks
+# Git runs hooks from the repository root, so all paths below are relative to it.
 
 PROJECT=airflow-elt-project
 OS="$(uname -s)"
@@ -28,8 +30,9 @@ else
   echo "Skipping Airflow tests on $OS (run them on Linux, WSL2, or in Docker)."
 fi
 
-cd deployment && terraform fmt -check -recursive
-cd deployment/bootstrap && terraform init -backend=false -input=false -no-color > /dev/null
-cd deployment/bootstrap && terraform validate
+# Subshells keep the working directory from leaking between commands.
+(cd deployment && terraform fmt -check -recursive)
+(cd deployment/bootstrap && terraform init -backend=false -input=false -no-color > /dev/null)
+(cd deployment/bootstrap && terraform validate)
 
 echo "Pre-push checks passed successfully."
