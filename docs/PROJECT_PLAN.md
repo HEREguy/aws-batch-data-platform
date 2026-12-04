@@ -194,7 +194,7 @@ Implement one idempotent pipeline with explicit extraction, S3 write, Glue catal
 **Fixtures** (`conftest.py`):
 - `dag_bag`: Loaded DAGs for structure tests
 - Moto for supported S3 unit tests; mock Glue/Athena provider interactions
-- `sample_pipeline_config`: Validated pipeline config
+- `usgs_earthquake_pipeline_config`: Validated pipeline config
 
 #### Step 5.2: Integration Tests (`tests/integration/`)
 - **DAG Loading**: `test_dag_loading.py` - verify all DAGs parse without errors

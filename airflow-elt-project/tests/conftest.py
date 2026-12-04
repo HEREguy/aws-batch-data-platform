@@ -62,11 +62,11 @@ def dag_bag(airflow_db):
 
 
 @pytest.fixture
-def sample_pipeline_config():
+def usgs_earthquake_pipeline_config():
     """Load sample pipeline configuration."""
     import yaml
 
-    config_path = PROJECT_ROOT / "config" / "pipelines" / "sample_pipeline.yaml"
+    config_path = PROJECT_ROOT / "config" / "pipelines" / "usgs_earthquake_pipeline.yaml"
     with open(config_path) as f:
         return yaml.safe_load(f)
 
