@@ -1,0 +1,16 @@
+# Copy this file to terraform.tfvars and edit the values before running terraform.
+
+region = "us-east-1"
+
+# S3 bucket names are globally unique across all of AWS.
+# Replace with names that haven't been taken.
+bucket_name = "ron-j-batch-staging"
+
+glue_database_name  = "ron_j_batch_staging"
+athena_workgroup_name = "ron-j-batch-staging"
+
+tags = {
+  project = "aws-batch-data-platform"
+  Environment = "staging"
+  owner = "your-name"
+}

@@ -133,6 +133,7 @@ Before writing implementation code, define at least one failing test for:
 - Use `tmp_path` fixture for temporary file operations rather than creating files manually
 - Add explicit tests for malformed/empty input, missing dependencies, timeout behavior, and other identified precondition failures
 - Do not stop at "no exception raised" assertions; verify correctness of outputs, side effects, and error messages
+- Exercise production functions or workflows in tests; do not reimplement their logic in the test or assert a constant against itself
 - For each external dependency interaction, include at least one failure-mode test
 
 ### Test File Naming (Required)

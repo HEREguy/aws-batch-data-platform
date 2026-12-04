@@ -6,7 +6,7 @@ Extracts data from a public API, loads to S3/Glue, transforms with dbt/Athena.
 from datetime import datetime, timedelta
 from io import BytesIO
 
-import pandas as pd
+import pandas as pd  # type: ignore[import-untyped]
 import yaml
 from airflow import DAG
 from airflow.decorators import task
@@ -19,7 +19,7 @@ from botocore.exceptions import ClientError
 # Load pipeline configuration
 def load_pipeline_config():
     """Load and validate pipeline configuration."""
-    config_path = "/opt/airflow/config/pipelines/sample_pipeline.yaml"
+    config_path = "/opt/airflow/config/pipelines/usgs_earthquake_pipeline.yaml"
     with open(config_path) as f:
         return yaml.safe_load(f)
 
@@ -27,7 +27,7 @@ def load_pipeline_config():
 # DAG-level constants (used only for DAG definition at import time;
 # pipeline config is loaded lazily inside each task to avoid failing
 # DAG parsing when the config file is unavailable)
-PIPELINE_NAME = "sample_elt_pipeline"
+PIPELINE_NAME = "usgs_earthquake_pipeline"
 PIPELINE_DESCRIPTION = "Extract from public API, load to S3/Glue, transform with dbt/Athena"
 PIPELINE_SCHEDULE = "@daily"
 PIPELINE_START_DATE = "2024-01-01"

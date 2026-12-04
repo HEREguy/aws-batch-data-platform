@@ -1,4 +1,4 @@
-# Plan: AWS ELT Portfolio Project for Data Engineer and Analyst Applications
+# Plan: AWS ELT Portfolio Project
 
 ## TL;DR
 Build a reproducible batch ELT pipeline that downloads data from a selected public Internet API or dataset, writes partitioned Parquet to Amazon S3, registers tables in the AWS Glue Data Catalog, and queries/transforms them with Athena and dbt. Run Airflow locally with Docker Compose to avoid managed-orchestration charges. Use uv for Python dependency management. Focus on one end-to-end pipeline, data quality, idempotency, cost controls, tests, and clear portfolio documentation rather than implementing every Airflow extension point.
@@ -194,7 +194,7 @@ Implement one idempotent pipeline with explicit extraction, S3 write, Glue catal
 **Fixtures** (`conftest.py`):
 - `dag_bag`: Loaded DAGs for structure tests
 - Moto for supported S3 unit tests; mock Glue/Athena provider interactions
-- `sample_pipeline_config`: Validated pipeline config
+- `usgs_earthquake_pipeline_config`: Validated pipeline config
 
 #### Step 5.2: Integration Tests (`tests/integration/`)
 - **DAG Loading**: `test_dag_loading.py` - verify all DAGs parse without errors
@@ -232,22 +232,6 @@ Implement one idempotent pipeline with explicit extraction, S3 write, Glue catal
 - **docs/deployment.md**: Local Airflow setup and AWS resource setup/cleanup
 - **docs/contributing.md**: Code style, testing, PR process
 
-#### Step 6.2: Sample Data & Demo
-- **Data**: Use a documented public dataset or API and include a tiny sanitized fixture for local tests
-- **Demo**: Show the Airflow task graph, query/results, data-quality output, and cost-safety measures
-- **Screenshots**: Airflow UI and Athena/analysis results, with credentials and sensitive identifiers removed
-
-#### Step 6.3: Interview Talking Points
-Document key decisions for interviews:
-- Why ELT over ETL?
-- Why S3 + Glue + Athena for this workload?
-- How are retries, reruns, and duplicate data handled?
-- How are partitions and schema changes managed?
-- What controls keep AWS query and storage costs predictable?
-- Testing strategy for data pipelines
-- Handling schema evolution
-- Idempotency and replayability
-
 ---
 
 ## Key Technical Decisions
@@ -271,18 +255,10 @@ Document key decisions for interviews:
 - ✅ Amazon S3 data lake with partitioned Parquet
 - ✅ AWS Glue Data Catalog and Athena
 - ✅ Terraform-managed AWS resources with staging/preprod and production environments
-- ✅ GitHub Actions CI and gated environment promotion using OIDC
+- ✅ GitHub Actions CI 
 - ✅ dbt for transformations
 - ✅ Comprehensive unit + integration tests
 - ✅ Local Docker Compose Airflow with cost-controlled AWS integration
-
-### OUT OF SCOPE
-- ❌ Kubernetes deployment (Helm charts) - documented but not implemented
-- ❌ Cloud managed Airflow (MWAA/Composer) - documented only
-- ❌ Real-time streaming (Kafka/Flink) - batch ELT only
-- ❌ Additional data catalog (DataHub, Amundsen) - Glue is the catalog for this project
-- ❌ Advanced security (Kerberos, OAuth) - basic auth only
-- ❌ Multi-tenancy - single team demo
 
 ---
 
@@ -329,7 +305,7 @@ Document key decisions for interviews:
 | Phase 3: End-to-end pipeline | 3-4 days | 12-16 hrs |
 | Phase 4: Tests, CI/CD promotion, and cost controls | 3-4 days | 12-16 hrs |
 | Phase 5: Documentation and demo | 2-3 days | 8-12 hrs |
-| **Total** | **3-4 weeks** | **52-72 hrs** |
+
 
 ---
 
@@ -354,16 +330,3 @@ Document key decisions for interviews:
 - Use an Athena workgroup scan limit, run small queries, and avoid managed Airflow or always-on compute for this portfolio project.
 - Keep staging data small and short-lived. Deploy resources only when needed and destroy temporary environments when finished; do not use automation that can destroy production data without an explicit review.
 - Document which resources are billable and include cleanup commands/checklist.
-
----
-
-## Resources & References
-
-- [Airflow Documentation](https://airflow.apache.org/docs/apache-airflow/stable/)
-- [TaskFlow API Tutorial](https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html)
-- [Amazon Provider Documentation](https://airflow.apache.org/docs/apache-airflow-providers-amazon/stable/)
-- [Amazon Athena User Guide](https://docs.aws.amazon.com/athena/latest/ug/)
-- [AWS Glue Data Catalog](https://docs.aws.amazon.com/glue/latest/dg/catalog-and-crawler.html)
-- [Terraform AWS Provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)
-- [GitHub Actions OpenID Connect in AWS](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services)
-- [Testing Airflow DAGs](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html#testing)

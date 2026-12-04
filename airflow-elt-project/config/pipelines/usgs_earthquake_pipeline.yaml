@@ -2,7 +2,7 @@
 # Validated at DAG startup - defines the single ELT pipeline
 
 pipeline:
-  name: "sample_elt_pipeline"
+  name: "usgs_earthquake_pipeline"
   description: "Extract from public API, load to S3/Glue, transform with dbt/Athena"
   schedule: "@daily"
   start_date: "2024-01-01"
@@ -24,20 +24,47 @@ source:
     default_limit: 100
     max_pages: 10
 
-  # Schema for the raw data (used for validation and Parquet conversion)
-  schema:
-    - name: "id"
+data_model:
+  name: "usgs_earthquake_event"
+  primary_key: "event_id"
+  fields:
+    - name: "event_id"
       type: "string"
       nullable: false
-    - name: "timestamp"
-      type: "timestamp"
-      nullable: false
-    - name: "value"
+      source_path: "features[].id"
+    - name: "magnitude"
       type: "double"
       nullable: true
-    - name: "category"
+      source_path: "features[].properties.mag"
+    - name: "place"
       type: "string"
       nullable: true
+      source_path: "features[].properties.place"
+    - name: "event_time"
+      type: "timestamp"
+      nullable: false
+      source_path: "features[].properties.time"
+      source_unit: "unix_epoch_milliseconds"
+      timezone: "UTC"
+    - name: "updated_at"
+      type: "timestamp"
+      nullable: false
+      source_path: "features[].properties.updated"
+      source_unit: "unix_epoch_milliseconds"
+      timezone: "UTC"
+    - name: "longitude"
+      type: "double"
+      nullable: false
+      source_path: "features[].geometry.coordinates[0]"
+    - name: "latitude"
+      type: "double"
+      nullable: false
+      source_path: "features[].geometry.coordinates[1]"
+    - name: "depth_km"
+      type: "double"
+      nullable: true
+      source_path: "features[].geometry.coordinates[2]"
+      unit: "km"
 
 destination:
   s3:
@@ -77,14 +104,14 @@ data_quality:
     - name: "null_check"
       type: "dbt_test"
       test_type: "not_null"
-      columns: ["id", "timestamp"]
+      columns: ["event_id", "event_time"]
     - name: "uniqueness_check"
       type: "dbt_test"
       test_type: "unique"
-      columns: ["id"]
+      columns: ["event_id"]
     - name: "freshness_check"
       type: "sql"
-      sql: "SELECT MAX(timestamp) as max_ts FROM {{ glue.database }}.{{ glue.table_name }}"
+      sql: "SELECT MAX(event_time) as max_ts FROM {{ glue.database }}.{{ glue.table_name }}"
       max_age_hours: 48
 
 alerting:

@@ -1,0 +1,29 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1796407010000,
+    "status": 200,
+    "limit": 1,
+    "offset": 1
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 1.5,
+        "place": "21 km ENE of Minto, Alaska",
+        "time": 1796406021806,
+        "updated": 1796406114184,
+        "tz": null,
+        "felt": null,
+        "alert": null,
+        "status": "automatic"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-148.947, 65.24, 3.8]
+      },
+      "id": "aka2026xzusxu"
+    }
+  ]
+}

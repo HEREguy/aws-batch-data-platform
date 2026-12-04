@@ -1,26 +1,38 @@
-#!/bin/bash
-##############################################################################################################
-# TL;DR - every time you clone this repo, you should run this git command just once
-# git config core.hooksPath ./git-hooks
-##############################################################################################################
+#!/usr/bin/env bash
+set -euo pipefail
 
-##############################################################################################################
-## Git Hooks are a mechanism to trigger a custom action whenever certain git events occur
-# https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks
-#
-## Git Hooks are stored, by default, in the ./git/hooks/ directory which is _not managed by Git_.
-#
-## In order to share Git Hooks with the team, we have to put them somewhere else. Thus we have ./git-hooks/
-#
-## However, we must now tell Git that we want to use ./git-hooks/ instead of ./git/hooks/ so ...
-#
-## **Every time you clone this repo, you should run this git command just once**
-#
-# git config core.hooksPath ./git-hooks
-#
-# Run it just once every time you clone the repo.
-##############################################################################################################
+# Works on macOS, Linux, and Windows (Git for Windows / Git Bash).
+# After cloning this repo, run once (from the repo root):
+#   git config core.hooksPath git-hooks
+# Git runs hooks from the repository root, so all paths below are relative to it.
 
-## Running this as a pre-push Git Hook will prevent developers from pushing invalid or improperly formatted code!
-## Once you fix the changes identified by these, you can _amend_ your git commit, then attempt push again.
-pdm run pytest && terraform -chdir=deployment/ fmt -check -recursive && terraform -chdir=deployment/ validate && echo "Pre-push checks passed successfully."
+PROJECT=airflow-elt-project
+OS="$(uname -s)"
+
+# Airflow is not supported natively on Windows (use WSL2 or Docker there), and the
+# Airflow test DB setup is unreliable on macOS, so the Airflow tests only run on Linux.
+# Lint, type checks, and Terraform checks run everywhere.
+case "$OS" in
+  Darwin|MINGW*|MSYS*|CYGWIN*)
+    RUN_AIRFLOW_TESTS=0
+    ;;
+  *)
+    RUN_AIRFLOW_TESTS=1
+    ;;
+esac
+
+uv run --project "$PROJECT" ruff check "$PROJECT/"
+uv run --project "$PROJECT" mypy --follow-imports=skip "$PROJECT/"
+
+if [ "$RUN_AIRFLOW_TESTS" -eq 1 ]; then
+  uv run --project "$PROJECT" pytest -c "$PROJECT/pyproject.toml" "$PROJECT/tests"
+else
+  echo "Skipping Airflow tests on $OS (run them on Linux, WSL2, or in Docker)."
+fi
+
+# Subshells keep the working directory from leaking between commands.
+(cd deployment && terraform fmt -check -recursive)
+(cd deployment/bootstrap && terraform init -backend=false -input=false -no-color > /dev/null)
+(cd deployment/bootstrap && terraform validate)
+
+echo "Pre-push checks passed successfully."

@@ -1,0 +1,2 @@
+# Hooks must use LF endings so bash can run them on Windows checkouts.
+git-hooks/* text eol=lf
